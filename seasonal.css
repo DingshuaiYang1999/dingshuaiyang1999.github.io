@@ -64,3 +64,8 @@
  .blessing-de{font-size:clamp(17px,4.7vw,22px);}
 }
 @media(prefers-reduced-motion:reduce){.seasonal-snowfall .snowflake{animation:none;opacity:.5;top:var(--static-y);}}
+
+.earlier-news{margin-top:14px;}
+.earlier-news summary{color:var(--accent);cursor:pointer;font-weight:600;list-style-position:inside;}
+.earlier-news summary:hover{text-decoration:underline;}
+.earlier-news-list{margin-top:16px;}
