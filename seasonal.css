@@ -6,7 +6,9 @@
 .santa-speech:after{content:"";position:absolute;left:72%;bottom:-7px;width:12px;height:12px;transform:rotate(45deg);background:#f2dfb6;border-right:1px solid rgba(255,230,177,.8);border-bottom:1px solid rgba(255,230,177,.8)}
 .sleigh-flight.speaking .santa-speech{opacity:1;transform:translateY(0) scale(1.4)}
 .seasonal-decoration{position:absolute;z-index:3;left:0;top:-58px;right:auto;bottom:auto;width:82px;height:110px;pointer-events:none}.seasonal-tree{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.24))}.snowfall{position:absolute;inset:-10px -8px;overflow:hidden}.snowflake{position:absolute;top:-8px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#f4f8ff;opacity:0;box-shadow:0 0 5px rgba(218,236,255,.82);animation:snowfall var(--duration) linear var(--delay) infinite}
-@keyframes snowfall{0%{transform:translate3d(0,-8px,0);opacity:0}12%{opacity:.9}82%{opacity:.72}100%{transform:translate3d(var(--drift),88px,0);opacity:0}}
+#holiday-tree .snowfall .snowflake{animation-name:tree-snowfall}
+@keyframes tree-snowfall{0%{transform:translate3d(0,-8px,0);opacity:0}12%{opacity:.9}82%{opacity:.72}100%{transform:translate3d(var(--drift),var(--snow-fall,218px),0);opacity:0}}
+@keyframes snowfall{0%{transform:translate3d(0,-8px,0);opacity:0}12%{opacity:.9}82%{opacity:.72}100%{transform:translate3d(var(--drift),100vh,0);opacity:0}}
 .gift-button{position:absolute;z-index:8;left:calc(100% - 16px);top:calc(100% - 48px);width:42px;height:42px;padding:0;border:0;background:transparent;cursor:pointer;opacity:0;transform:translate(0,-165px) scale(.72);pointer-events:none;transition:opacity .32s ease,transform .75s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 4px 5px rgba(0,0,0,.45))}
 .gift-button.arrived{opacity:1;transform:translate(0,0) scale(.9);pointer-events:auto;animation:gift-land .82s cubic-bezier(.2,.8,.2,1) 1}
 .gift-box{position:absolute;left:7px;top:14px;width:28px;height:25px;border-radius:3px;background:linear-gradient(90deg,#ac1e31,#e03c48 55%,#a7192a);border:1px solid rgba(255,230,190,.75);box-shadow:inset 0 0 8px rgba(255,239,183,.2)}
@@ -38,11 +40,11 @@
 .seasonal-portrait .hero-photo{position:relative;display:block;width:168px;height:168px;}
 .seasonal-portrait .hero-photo img{width:168px;height:168px;}
 .avatar-hat{position:absolute;z-index:5;top:-25px;left:18px;width:108px;height:72px;object-fit:contain;pointer-events:none;}
-#holiday-tree{left:50%;top:calc(168px + 18px);width:145px;height:218px;transform:translateX(-50%);}
+#holiday-tree{--snow-fall:218px;left:50%;top:calc(168px + 18px);width:145px;height:218px;transform:translateX(-50%);}
 .gift-button{left:calc(50% + 50px);top:calc(168px + 18px + 218px - 49px);}
 
 .santa-speech{font-family:"Dancing Script","Apple Chancery","Segoe Script","Bradley Hand",cursive;}
-.seasonal-snowfall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
+.seasonal-snowfall{--snow-fall:100vh;position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1;}
 .seasonal-snowfall .snowflake{top:-8px;left:var(--x);animation:snowfall var(--duration) linear var(--delay) infinite;}
 .hero>.seasonal-portrait,.hero>.hero-text{position:relative;z-index:2;}
 @media(max-width:760px){
@@ -51,7 +53,7 @@
  .seasonal-portrait .hero-photo{width:var(--avatar-size);height:var(--avatar-size);}
  .seasonal-portrait .hero-photo img{width:var(--avatar-size);height:var(--avatar-size);}
  .avatar-hat{top:-13px;left:11px;width:78px;height:52px;}
- #holiday-tree{top:calc(var(--avatar-size) + 18px);width:var(--tree-width);height:var(--tree-height);}
+ #holiday-tree{--snow-fall:var(--tree-height);top:calc(var(--avatar-size) + 18px);width:var(--tree-width);height:var(--tree-height);}
  .gift-button{left:calc(50% + 24vw - 16px);top:calc(var(--avatar-size) + 18px + var(--tree-height) - 48px);}
  .sleigh-flight{width:min(340px,78vw);}
  .santa-speech{max-width:calc(100vw - 36px);font-size:18px;}
