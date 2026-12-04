@@ -82,7 +82,11 @@
     </script>
     <script src="script.js?v=98f308e2" defer></script>
     <script src="certs.js?v=0925a687" defer></script>
-  </head>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="seasonal.css" />
+</head>
   <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header" data-header>
@@ -130,8 +134,24 @@
     </header>
 
     <main id="main" class="page" tabindex="-1">
+      <div class="sleigh-flight" data-seasonal-decoration id="sleigh-flight" aria-hidden="true" hidden>
+ <img id="sleigh-frame" src="assets/seasonal/sleigh-frame-01.webp" alt="" />
+ <div class="santa-speech" aria-live="polite">Ho, ho, ho!</div>
+</div>
+<div class="seasonal-snowfall" id="holiday-snow" data-seasonal-decoration aria-hidden="true" hidden><i class="snowflake" style="--x:5%;--size:2px;--duration:4.2s;--delay:-0.0s;--drift:+4px;--static-y:14px"></i><i class="snowflake" style="--x:14%;--size:3px;--duration:4.8s;--delay:-0.6s;--drift:-5px;--static-y:37px"></i><i class="snowflake" style="--x:24%;--size:4px;--duration:5.4s;--delay:-1.3s;--drift:+6px;--static-y:60px"></i><i class="snowflake" style="--x:33%;--size:2px;--duration:6s;--delay:-1.9s;--drift:-7px;--static-y:83px"></i><i class="snowflake" style="--x:42%;--size:3px;--duration:6.6s;--delay:-2.5s;--drift:+8px;--static-y:106px"></i><i class="snowflake" style="--x:52%;--size:4px;--duration:4.2s;--delay:-3.1s;--drift:-4px;--static-y:129px"></i><i class="snowflake" style="--x:61%;--size:2px;--duration:4.8s;--delay:-3.8s;--drift:+5px;--static-y:152px"></i><i class="snowflake" style="--x:71%;--size:3px;--duration:5.4s;--delay:-4.4s;--drift:-6px;--static-y:175px"></i><i class="snowflake" style="--x:80%;--size:4px;--duration:6s;--delay:-0.0s;--drift:+7px;--static-y:198px"></i><i class="snowflake" style="--x:89%;--size:2px;--duration:6.6s;--delay:-0.7s;--drift:-8px;--static-y:221px"></i><i class="snowflake" style="--x:96%;--size:3px;--duration:4.2s;--delay:-1.3s;--drift:+4px;--static-y:244px"></i><i class="snowflake" style="--x:47%;--size:4px;--duration:4.8s;--delay:-1.9s;--drift:-5px;--static-y:267px"></i></div>
       <section class="hero" aria-labelledby="hero-name">
-        <picture class="hero-photo"><source srcset="assets/avatar.webp?v=05ba1408" type="image/webp" /><img src="assets/avatar.jpg?v=c9b843a2" alt="Portrait of Dingshuai Yang" width="400" height="400" decoding="async" /></picture>
+        <div class="seasonal-portrait">
+          <picture class="hero-photo"><source srcset="assets/avatar.webp?v=05ba1408" type="image/webp" /><img src="assets/avatar.jpg?v=c9b843a2" alt="Portrait of Dingshuai Yang" width="400" height="400" decoding="async" /></picture>
+          <img class="avatar-hat" src="assets/seasonal/christmas-hat-overlay.webp" alt="" aria-hidden="true" data-seasonal-decoration hidden />
+          <div class="seasonal-decoration" id="holiday-tree" data-seasonal-decoration aria-hidden="true" hidden>
+            <img class="seasonal-tree" src="assets/seasonal/christmas-tree-snow.webp" alt="" />
+            <div class="snowfall" aria-hidden="true"><i class="snowflake" style="--x:5%;--size:2px;--duration:4.2s;--delay:-0.0s;--drift:+4px;--static-y:14px"></i><i class="snowflake" style="--x:14%;--size:3px;--duration:4.8s;--delay:-0.6s;--drift:-5px;--static-y:37px"></i><i class="snowflake" style="--x:24%;--size:4px;--duration:5.4s;--delay:-1.3s;--drift:+6px;--static-y:60px"></i><i class="snowflake" style="--x:33%;--size:2px;--duration:6s;--delay:-1.9s;--drift:-7px;--static-y:83px"></i><i class="snowflake" style="--x:42%;--size:3px;--duration:6.6s;--delay:-2.5s;--drift:+8px;--static-y:106px"></i><i class="snowflake" style="--x:52%;--size:4px;--duration:4.2s;--delay:-3.1s;--drift:-4px;--static-y:129px"></i><i class="snowflake" style="--x:61%;--size:2px;--duration:4.8s;--delay:-3.8s;--drift:+5px;--static-y:152px"></i><i class="snowflake" style="--x:71%;--size:3px;--duration:5.4s;--delay:-4.4s;--drift:-6px;--static-y:175px"></i><i class="snowflake" style="--x:80%;--size:4px;--duration:6s;--delay:-0.0s;--drift:+7px;--static-y:198px"></i><i class="snowflake" style="--x:89%;--size:2px;--duration:6.6s;--delay:-0.7s;--drift:-8px;--static-y:221px"></i><i class="snowflake" style="--x:96%;--size:3px;--duration:4.2s;--delay:-1.3s;--drift:+4px;--static-y:244px"></i><i class="snowflake" style="--x:47%;--size:4px;--duration:4.8s;--delay:-1.9s;--drift:-5px;--static-y:267px"></i></div>
+            <button class="gift-button" data-seasonal-decoration id="gift" type="button" aria-label="Open your Christmas present" hidden>
+              <span class="gift-lid"></span><span class="gift-box"></span><span class="gift-ribbon"></span>
+              <span class="gift-arrow" aria-hidden="true">↓</span><span class="gift-hint">OPEN</span>
+            </button>
+          </div>
+        </div>
         <div class="hero-text">
           <h1 id="hero-name">Dingshuai Yang</h1>
           <p class="hero-title">M.Sc. Mechatronics, <a href="https://www.fau.de/" target="_blank" rel="noopener">FAU Erlangen-Nürnberg</a></p>
@@ -159,6 +179,11 @@
       <section id="news" class="section" aria-labelledby="news-h">
         <h2 id="news-h">News</h2>
         <ol class="timeline news-list">
+          <li>
+            <time class="tl-date" datetime="2026-12-05">Dec 5, 2026</time>
+            <div><p>Added a seasonal Christmas experience to the homepage: falling snow, a tree beneath my portrait, and a Santa sleigh animation that delivers a clickable gift. The gift opens a randomly selected bilingual Christmas greeting, with English above German, on an Erlangen Christmas-market card. The decorations automatically disappear at midnight on December 26 (Berlin time).</p></div>
+          </li>
+
           <li>
             <time class="tl-date" datetime="2026-11-12">Nov 12, 2026</time>
             <div><p>Published an interactive demo, <a href="demos/camera-projection.html">Pinhole Camera Model: Intrinsic and Extrinsic Parameters</a>, based on the Computer Vision course at FAU Erlangen-Nürnberg. The page visualises the pinhole model w[u, v, 1]<sup>T</sup> = K[R | t]X, including intrinsic parameters, extrinsic parameters, and aperture with depth of field, in a three-dimensional Christmas scene.</p></div>
@@ -547,8 +572,22 @@
     </main>
 
     <footer class="site-footer">
-      <p>© 2026 Dingshuai Yang · <a href="https://github.com/DingshuaiYang1999/dingshuaiyang1999.github.io" target="_blank" rel="noopener">Source</a><br /><!--UPDATED--><span class="footer-updated">Last updated: <time datetime="2026-11">November 2026</time></span><!--/UPDATED--></p>
+      <p>© 2026 Dingshuai Yang · <a href="https://github.com/DingshuaiYang1999/dingshuaiyang1999.github.io" target="_blank" rel="noopener">Source</a><br /><!--UPDATED--><span class="footer-updated">Last updated: <time datetime="2026-12">December 2026</time></span><!--/UPDATED--></p>
       <p><a href="#top">Back to top</a></p>
     </footer>
-  </body>
+  <div class="greeting-overlay" id="greeting-overlay" hidden>
+ <div class="christmas-card" id="card" role="dialog" aria-modal="true" aria-labelledby="blessing-en">
+  <button class="card-close" id="close-card" type="button" aria-label="Close greeting">×</button>
+  <div class="card-holly holly-left" aria-hidden="true"></div><div class="card-holly holly-right" aria-hidden="true"></div><div class="card-garland" aria-hidden="true"></div>
+  <div class="card-ornament" aria-hidden="true"><i></i><span>✦</span><i></i></div>
+  <div class="blessing-copy" id="blessing-copy" aria-live="polite">
+   <p class="blessing-en" id="blessing-en" lang="en"></p>
+   <div class="language-divider" aria-hidden="true"><i></i><span>❄</span><i></i></div>
+   <p class="blessing-de" id="blessing-de" lang="de"></p>
+  </div>
+  <div class="card-sparkles" aria-hidden="true"><b>✧</b><b>✦</b><b>✧</b><b>·</b><b>·</b></div>
+ </div>
+</div>
+<script src="seasonal.js" defer></script>
+</body>
 </html>
