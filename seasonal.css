@@ -1,3 +1,5 @@
+:root{--seasonal-snow-color:#65758c;--seasonal-snow-glow:rgba(90,112,143,.42)}
+:root[data-theme="dark"]{--seasonal-snow-color:#f4f8ff;--seasonal-snow-glow:rgba(218,236,255,.82)}
 .sleigh-flight{position:fixed;z-index:45;left:0;top:0;width:clamp(280px,36vw,420px);height:auto;opacity:0;pointer-events:none;transform-origin:50% 50%;--start-x:0px;--start-y:0px;--target-x:0px;--target-y:0px;--mid-x:0px;--mid-y:0px}
 .sleigh-flight.run{animation:sleigh-route 13s cubic-bezier(.34,.02,.28,1) 1 both}
 .sleigh-flight>img{display:block;width:100%;height:auto;transform:scaleX(-1);transition:transform .42s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}.sleigh-flight.turned>img{transform:scaleX(1)}
@@ -5,7 +7,7 @@
 .santa-speech{position:absolute;z-index:9;left:72%;top:-54px;display:block;width:max-content;max-width:min(280px,calc(100vw - 36px));padding:10px 16px;border:1px solid rgba(255,230,177,.9);border-radius:16px;background:linear-gradient(145deg,#fff8e9,#f2dfb6);color:#26354b;font:700 19px/1.2 "Dancing Script","Apple Chancery","Segoe Script",cursive;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.32);opacity:0;transform:translateY(7px) scale(1.4);transform-origin:72% 100%;transition:opacity .28s ease,transform .28s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .santa-speech:after{content:"";position:absolute;left:72%;bottom:-7px;width:12px;height:12px;transform:rotate(45deg);background:#f2dfb6;border-right:1px solid rgba(255,230,177,.8);border-bottom:1px solid rgba(255,230,177,.8)}
 .sleigh-flight.speaking .santa-speech{opacity:1;transform:translateY(0) scale(1.4)}
-.seasonal-decoration{position:absolute;z-index:3;left:0;top:-58px;right:auto;bottom:auto;width:82px;height:110px;pointer-events:none}.seasonal-tree{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.24))}.snowfall{position:absolute;inset:-10px -8px;overflow:hidden}.snowflake{position:absolute;top:-8px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#f4f8ff;opacity:0;box-shadow:0 0 5px rgba(218,236,255,.82);animation:snowfall var(--duration) linear var(--delay) infinite}
+.seasonal-decoration{position:absolute;z-index:3;left:0;top:-58px;right:auto;bottom:auto;width:82px;height:110px;pointer-events:none}.seasonal-tree{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.24))}.snowfall{position:absolute;inset:-10px -8px;overflow:hidden}.snowflake{position:absolute;top:-8px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:var(--seasonal-snow-color);opacity:0;box-shadow:0 0 5px var(--seasonal-snow-glow);animation:snowfall var(--duration) linear var(--delay) infinite}
 #holiday-tree .snowfall .snowflake{animation-name:tree-snowfall}
 @keyframes tree-snowfall{0%{transform:translate3d(0,-8px,0);opacity:0}12%{opacity:.9}82%{opacity:.72}100%{transform:translate3d(var(--drift),var(--snow-fall,218px),0);opacity:0}}
 @keyframes snowfall{0%{transform:translate3d(0,-8px,0);opacity:0}12%{opacity:.9}82%{opacity:.72}100%{transform:translate3d(var(--drift),100vh,0);opacity:0}}
@@ -65,7 +67,7 @@
  .blessing-en{font-size:clamp(19px,5.6vw,27px);}
  .blessing-de{font-size:clamp(17px,4.7vw,22px);}
 }
-@media(prefers-reduced-motion:reduce){.seasonal-snowfall .snowflake{animation:none;opacity:.5;top:var(--static-y);}}
+@media(prefers-reduced-motion:reduce){.snowflake{animation:none!important;opacity:.62!important;top:var(--static-y);}}
 
 .earlier-news{margin-top:14px;}
 .earlier-news summary{color:var(--accent);cursor:pointer;font-weight:600;list-style-position:inside;}
