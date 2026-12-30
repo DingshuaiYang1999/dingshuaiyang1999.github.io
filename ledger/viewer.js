@@ -26,7 +26,7 @@ function cycle(){
 function lock(){
  generation++;session=null;data=null;deadline=0;lastSync=0
  $('dashboard').hidden=true;$('gate').hidden=false
- for(const id of ['items','summary','result','balance','quotes','quote','plot','sync','ends'])$(id).replaceChildren()
+ for(const id of ['breakdown','caption','items','summary','result','balance','quotes','quote','plot','sync','ends'])$(id).replaceChildren()
  $('price').value='';$('key').value='';$('status').textContent='Locked';$('submit').disabled=false
  $('purchase').open=false
 }
@@ -81,12 +81,19 @@ function draw(){
  const m=data.months.find(m=>m.m===month())||data.months[0],p=cycle(),use=period&&p
  const rows=[...(use?p.rows:m.rows)].sort((a,b)=>(b.day||'').localeCompare(a.day||''))
  $('scope').hidden=!p
- $('scope').textContent=use?'Monthly view':'30-day view'
+ $('caption').textContent=new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m.m+'-01'))+' summary'
+ $('scope').replaceChildren(node('span',use?'Monthly balance ':'‹  30-day budget'),node('span',use?money(m.balance,true):'','sensitive'),node('span',use?'  ›':''))
+ $('scope').setAttribute('aria-label',use?'View monthly transactions':'Return to budget')
  $('balance').replaceChildren(node('span',use?'Left to spend':'Monthly balance'),node('strong',money(use?p.left:m.balance),'sensitive'))
  if(use){
  const line=node('div',dayName(p.start)+' – '+dayName(p.end)+' · 30 days · ')
  line.append(node('span',money(Math.floor(p.amount/30))+' / day','sensitive'))
- $('balance').append(line)
+ const track=node('progress','','sensitive')
+ track.max=Math.max(1,p.amount);track.value=p.used
+ track.setAttribute('aria-label','Budget spent')
+ const facts=node('div','','facts sensitive')
+ facts.append(node('span','Budget '+money(p.amount)),node('span','Spent '+money(-p.used)),node('b',p.left<0?'Over budget':money(Math.floor(p.left/p.days))+' / day remaining'))
+ $('balance').append(line,track,facts)
  }
  const amounts=[...m.sums];if(use)amounts[3]=p.used
  $('summary').replaceChildren(...['Available funds','Fixed costs','One-off',use?'Spent · 30 days':'Daily spending'].map((s,i)=>{
@@ -94,11 +101,35 @@ function draw(){
  }))
  $('heading').textContent=use?'Daily spending':'Transactions'
  $('items').replaceChildren(...rows.slice(0,expanded?rows.length:6).map(r=>{
-  const line=node('div','','row'),label=node('span',r.name)
-  label.append(node('small',r.cat+(expanded&&r.day?' · '+r.day:'')))
-  line.append(label,node('b',money(r.kind==='Income'?r.amount:-r.amount,true)));return line
+  const line=node('div','','columns entry'),label=node('span',r.name)
+  if(expanded&&r.day)label.append(node('small',dayName(r.day)))
+  line.append(label,node('span',r.cat||'Other','badge'),node('b',money(r.kind==='Income'?r.amount:-r.amount,true)));return line
  }))
  if(!rows.length)$('items').textContent='No entries'
+ const groups=new Map()
+ for(const r of rows)if(r.kind!=='Income'&&r.amount>0){
+  const k=r.cat||'Other'
+  groups.set(k,(groups.get(k)||0)+r.amount)
+ }
+ const total=[...groups.values()].reduce((a,b)=>a+b,0)
+ const box=$('breakdown')
+ box.replaceChildren()
+ const ring=node('div','','ring')
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ svg.setAttribute('viewBox','0 0 120 120')
+ ring.append(svg,node('b',money(total)))
+ if(total)box.append(ring)
+ else box.textContent='No spending recorded'
+ let at=0
+ for(const [k,n] of [...groups].sort((a,b)=>b[1]-a[1])){
+  const share=100*n/total
+  const arc=document.createElementNS(svg.namespaceURI,'circle')
+  for(const [key,v] of Object.entries({cx:60,cy:60,r:50,pathLength:100,fill:'none',stroke:'currentColor','stroke-width':15,'stroke-dasharray':share+' '+(100-share),'stroke-dashoffset':-at}))arc.setAttribute(key,v)
+  svg.append(arc);at+=share
+  const item=node('div','','legend')
+  item.append(node('span',k),node('b',money(-n)),node('small',share.toFixed(1)+'%'))
+  box.append(item)
+ }
  $('expand').hidden=rows.length===0;$('expand').textContent=expanded?'Show less':'View all'
  $('purchase').hidden=!use
  check();privacy();chart();tick()
