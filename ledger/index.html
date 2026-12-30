@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-NBX+w5fDezWpqvuGYZce03hRaGB+3o3OxURkNDljVhM=' 'sha256-ekurUyml2yLVkK9XMRx43KIctwdtnF3XB3HzoL4hOaQ='; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; frame-src https://monatbuch-b7k3.dingshuai2026.chatgpt.site">
+  <title>Ledger · Dingshuai Yang</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../seasonal.css">
+  <script>
+      // Apply theme before first paint: saved choice, else OS preference.
+      (function () {
+        var theme = "light";
+        try {
+          var saved = localStorage.getItem("theme");
+          if (saved === "light" || saved === "dark") theme = saved;
+          else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+        } catch (e) {}
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
+
+  <script defer src="../script.js"></script>
+  <style>
+    .desk {padding:clamp(54px,10vh,110px) 0 90px;animation:open-desk .18s ease both}
+    .desk p {max-width:31em}
+    .desk .section-label {display:flex;align-items:center;gap:7px;margin:0 0 12px}
+    .desk h1 {margin-bottom:18px}
+    .desk .button {margin-top:13px;transition:background .2s ease}
+    @keyframes open-desk {from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+    #private-ledger {position:fixed;inset:0;border:0;width:100%;height:100%;background:var(--bg);visibility:hidden;z-index:10000}
+    .ready #private-ledger{visibility:visible}
+    body.ready{overflow:hidden}
+    body.ready > :not(#private-ledger){display:none!important}
+    #retry{margin-left:12px;padding:12px 8px;cursor:pointer;background:none;border:0;color:inherit;font:inherit}
+    #retry[hidden]{display:none}
+  </style>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" data-header>
+      <div class="header-inner">
+        <a class="brand" href="../" aria-label="Dingshuai Yang — home">
+          <img class="brand-logo brand-logo-light" src="../assets/logo/logo-light.svg" alt="" width="28" height="28" />
+          <img class="brand-logo brand-logo-dark" src="../assets/logo/logo-dark.svg" alt="" width="28" height="28" />
+          <span class="brand-name">Dingshuai Yang</span>
+        </a>
+        <nav class="site-nav" id="site-nav" aria-label="Primary">
+          <ul class="nav-links">
+            <li><a href="../#about" data-nav="about">About</a></li>
+            <li><a href="../#education" data-nav="education">Education</a></li>
+            <li><a href="../#projects" data-nav="projects">Projects</a></li>
+            <li><a href="../blog/" data-nav="blog">Blog</a></li>
+            <li><a href="../contact/" data-nav="contact">Contact</a></li>
+          </ul>
+        </nav>
+        <div class="header-tools">
+          <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <svg class="theme-icon sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <line x1="12" y1="2.5" x2="12" y2="5"/>
+              <line x1="12" y1="19" x2="12" y2="21.5"/>
+              <line x1="2.5" y1="12" x2="5" y2="12"/>
+              <line x1="19" y1="12" x2="21.5" y2="12"/>
+              <line x1="5.2" y1="5.2" x2="6.9" y2="6.9"/>
+              <line x1="17.1" y1="17.1" x2="18.8" y2="18.8"/>
+              <line x1="5.2" y1="18.8" x2="6.9" y2="17.1"/>
+              <line x1="17.1" y1="6.9" x2="18.8" y2="5.2"/>
+            </g>
+          </svg>
+          <svg class="theme-icon moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M21 13.5a8.5 8.5 0 1 1-9.5-10.5 7 7 0 0 0 9.5 10.5z"/>
+          </svg>
+        </button>
+          <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+            <span class="nav-toggle-bar" aria-hidden="true"></span>
+            <span class="nav-toggle-bar" aria-hidden="true"></span>
+            <span class="nav-toggle-bar" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+  <main class="page desk" id="main" tabindex="-1">
+    <p class="section-label"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></svg>Private area</p>
+    <h1>Ledger</h1>
+    <p class="muted" id="status" role="status">Connecting to your private ledger…</p>
+    <a class="button primary" id="open" href="https://monatbuch-b7k3.dingshuai2026.chatgpt.site/" target="_blank" rel="noopener noreferrer nofollow">Open secure Ledger ↗</a><button type="button" id="retry" hidden>Try again</button>
+  </main>
+  <footer class="site-footer"><p>© Dingshuai Yang</p><p><a href="../">Home</a></p></footer>
+  <div class="seasonal-snowfall" id="holiday-snow" data-seasonal-decoration aria-hidden="true" hidden><i class="snowflake" style="--x:5%;--size:2px;--duration:4.2s;--delay:-0.0s;--drift:+4px;--static-y:14px">❄</i><i class="snowflake" style="--x:14%;--size:3px;--duration:4.8s;--delay:-0.6s;--drift:-5px;--static-y:37px">❄</i><i class="snowflake" style="--x:24%;--size:4px;--duration:5.4s;--delay:-1.3s;--drift:+6px;--static-y:60px">❄</i><i class="snowflake" style="--x:33%;--size:2px;--duration:6s;--delay:-1.9s;--drift:-7px;--static-y:83px">❄</i><i class="snowflake" style="--x:42%;--size:3px;--duration:6.6s;--delay:-2.5s;--drift:+8px;--static-y:106px">❄</i><i class="snowflake" style="--x:52%;--size:4px;--duration:4.2s;--delay:-3.1s;--drift:-4px;--static-y:129px">❄</i><i class="snowflake" style="--x:61%;--size:2px;--duration:4.8s;--delay:-3.8s;--drift:+5px;--static-y:152px">❄</i><i class="snowflake" style="--x:71%;--size:3px;--duration:5.4s;--delay:-4.4s;--drift:-6px;--static-y:175px">❄</i><i class="snowflake" style="--x:80%;--size:4px;--duration:6s;--delay:-0.0s;--drift:+7px;--static-y:198px">❄</i><i class="snowflake" style="--x:89%;--size:2px;--duration:6.6s;--delay:-0.7s;--drift:-8px;--static-y:221px">❄</i><i class="snowflake" style="--x:96%;--size:3px;--duration:4.2s;--delay:-1.3s;--drift:+4px;--static-y:244px">❄</i><i class="snowflake" style="--x:47%;--size:4px;--duration:4.8s;--delay:-1.9s;--drift:-5px;--static-y:267px">❄</i><i class="snowflake" style="--x:3%;--size:2px;--duration:4.40s;--delay:-0.00s;--drift:3px;--static-y:8px">❄</i><i class="snowflake" style="--x:11%;--size:3px;--duration:4.83s;--delay:-0.47s;--drift:-4px;--static-y:49px">❄</i><i class="snowflake" style="--x:19%;--size:4px;--duration:5.26s;--delay:-0.94s;--drift:5px;--static-y:90px">❄</i><i class="snowflake" style="--x:27%;--size:2px;--duration:5.69s;--delay:-1.41s;--drift:-6px;--static-y:131px">❄</i><i class="snowflake" style="--x:36%;--size:3px;--duration:6.12s;--delay:-1.88s;--drift:7px;--static-y:172px">❄</i><i class="snowflake" style="--x:45%;--size:4px;--duration:6.55s;--delay:-2.35s;--drift:-8px;--static-y:213px">❄</i><i class="snowflake" style="--x:54%;--size:2px;--duration:4.40s;--delay:-2.82s;--drift:3px;--static-y:254px">❄</i><i class="snowflake" style="--x:63%;--size:3px;--duration:4.83s;--delay:-3.29s;--drift:-4px;--static-y:295px">❄</i><i class="snowflake" style="--x:72%;--size:4px;--duration:5.26s;--delay:-3.76s;--drift:5px;--static-y:336px">❄</i><i class="snowflake" style="--x:81%;--size:2px;--duration:5.69s;--delay:-4.23s;--drift:-6px;--static-y:377px">❄</i><i class="snowflake" style="--x:90%;--size:3px;--duration:6.12s;--delay:-4.70s;--drift:7px;--static-y:418px">❄</i><i class="snowflake" style="--x:98%;--size:4px;--duration:6.55s;--delay:-5.17s;--drift:-8px;--static-y:459px">❄</i></div>
+  <iframe id="private-ledger" title="Private Ledger" referrerpolicy="no-referrer" allow="clipboard-read 'none'; camera 'none'; microphone 'none'"></iframe>
+  <script src="./viewer.js"></script>
+</body>
+</html>
