@@ -1,0 +1,49 @@
+[hidden]{display:none!important}
+.desk{max-width:920px;padding-top:clamp(38px,7vh,85px);font-variant-numeric:tabular-nums}
+.desk:has(#dashboard[hidden]){max-width:500px}
+.desk :is(input,select,button){font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--rule-strong);border-radius:7px;min-height:44px;padding:8px 13px}
+.desk button,summary{cursor:pointer}
+.desk button:hover,.desk button[aria-pressed=true]{color:var(--accent);background:var(--accent-soft)}
+.desk button.primary{background:var(--accent);color:var(--bg);border:0;font-weight:600}
+.desk input{display:block;width:100%;margin:8px 0 0;font-size:16px}
+#unlock{margin-top:32px}
+#submit{width:100%;margin-bottom:12px}
+#status,.desk .muted,small{font-size:.875rem;color:var(--muted)}
+.topline,.row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.topline{margin:18px 0;flex-wrap:wrap}
+.desk :is(h1,h2,p){margin:0}
+.desk h1{margin-right:auto}
+.desk h2{font-size:1.55rem}
+#privacy{display:grid;place-items:center}
+#balance{background:var(--accent-soft);padding:24px;border-radius:8px}
+#balance strong{display:block;font:600 clamp(2.1rem,6vw,3.3rem)/1.4 var(--serif)}
+#summary{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0;border-block:1px solid var(--rule)}
+#summary div{padding:16px 5px}
+#summary b{display:block;font-size:1.1rem}
+.row{border-bottom:1px solid var(--rule);padding:13px 3px}
+.row span{flex:1;overflow-wrap:anywhere}
+.row small{display:block}
+.row b{white-space:nowrap}
+#expand,#scope,#ranges button,#refresh{color:var(--accent);border:0;font-size:.92rem}
+#expand{margin:10px auto;display:block}
+#purchase{margin-bottom:28px}
+#purchase p{margin-top:10px}
+#fx{padding:10px 0 24px;margin:26px 0;border-block:1px solid var(--rule)}
+#plot{width:100%;color:var(--accent);touch-action:pan-y}
+#quotes{max-height:300px;overflow:auto}
+summary{color:var(--accent);padding:9px 0}
+#quote{font-size:1.15rem;font-weight:600;color:var(--accent)}
+.masked .sensitive,.masked #price{filter:blur(8px);pointer-events:none;user-select:none}
+.sensitive{display:inline-block}
+#items{display:block}
+@media(max-width:620px){
+#summary{grid-template-columns:repeat(2,1fr)}
+#summary div{padding:10px 3px}
+#balance{padding:17px}
+.desk h2{font-size:1.2rem}
+#clock{font-size:.88rem}
+#ranges button,#scope{padding-inline:7px}
+.topline{gap:6px}
+.row{font-size:.94rem}
+.desk{padding-top:26px}
+}
