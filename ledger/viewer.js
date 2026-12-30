@@ -3,7 +3,6 @@
 const api='https://ledger-sync-dy31.dingshuai2026.chatgpt.site/api/view', $=id=>document.getElementById(id)
 const zone='Europe/Berlin',berlin=d=>new Intl.DateTimeFormat('sv-SE',{timeZone:zone}).format(d)
 const clock=new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})
-const monthName=m=>new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01'))
 const dayName=d=>new Intl.DateTimeFormat('en-GB',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(d))
 const money=(c,sign=false)=>(c<0?'−':sign&&c?'+':'')+'€'+(Math.abs(c)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
 const encoder=new TextEncoder(),hex=bytes=>Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')
@@ -13,7 +12,7 @@ const fetchView=opts=>fetch(api,{cache:'no-store',credentials:'omit',redirect:'e
 let session=null,data=null,period=true,expanded=false,masked=false,range=30,deadline=0,lastSync=0,waiting=false,generation=0
 const today=()=>berlin(new Date())
 const offset=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10)
-const month=()=>$('month').value
+const month=()=>today().slice(0,7)
 const active=()=>data.plans.find(p=>p.start<=today()&&offset(p.start,29)>=today())
 const allRows=()=>data.months.flatMap(m=>m.rows)
 function cycle(){
@@ -27,7 +26,7 @@ function cycle(){
 function lock(){
  generation++;session=null;data=null;deadline=0;lastSync=0
  $('dashboard').hidden=true;$('gate').hidden=false
- for(const id of ['items','summary','result','month','balance','quotes','quote','plot','sync','ends'])$(id).replaceChildren()
+ for(const id of ['items','summary','result','balance','quotes','quote','plot','sync','ends'])$(id).replaceChildren()
  $('price').value='';$('key').value='';$('status').textContent='Locked';$('submit').disabled=false
  $('purchase').open=false
 }
@@ -43,10 +42,7 @@ async function refresh(){
   if(ref!==session)return
   const next=JSON.parse(new TextDecoder().decode(plain))
   if(data&&next.updated<data.updated)return
-  const selected=month()
   lastSync=Date.now();data=next
-  $('month').replaceChildren(...data.months.map(m=>new Option(monthName(m.m),m.m)))
-  if(data.months.some(m=>m.m===selected))$('month').value=selected
   $('gate').hidden=true;$('dashboard').hidden=false
   $('sync').textContent='Synced '+clock.format(new Date(data.updated))
   draw()
@@ -82,7 +78,7 @@ function privacy(){
  document.querySelectorAll('.sensitive,#price').forEach(el=>el.inert=masked)
 }
 function draw(){
- const m=data.months.find(m=>m.m===month()),p=cycle(),use=period&&p
+ const m=data.months.find(m=>m.m===month())||data.months[0],p=cycle(),use=period&&p
  const rows=[...(use?p.rows:m.rows)].sort((a,b)=>(b.day||'').localeCompare(a.day||''))
  $('scope').hidden=!p
  $('scope').textContent=use?'Monthly view':'30-day view'
@@ -134,7 +130,6 @@ $('lock').onclick=lock;$('refresh').onclick=refresh
 $('privacy').onclick=()=>{masked=!masked;privacy()}
 $('expand').onclick=()=>{expanded=!expanded;draw()}
 $('scope').onclick=()=>{period=!period;expanded=false;draw()}
-$('month').onchange=()=>{period=false;expanded=false;draw()}
 $('price').oninput=check
 for(const b of $('ranges').children)b.onclick=()=>{range=parseInt(b.textContent);chart()}
 function tick(){
