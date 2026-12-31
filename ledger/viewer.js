@@ -77,14 +77,16 @@ function privacy(){
  $('privacy').innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">'+(masked?'<path d="M2 9Q12 22 22 9M6 13l-2 3m8-1v4m6-6 2 3"/>':'<path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>')+'</svg>'
  document.querySelectorAll('.sensitive,#price').forEach(el=>el.inert=masked)
 }
+let renderedDay
 function draw(){
- const m=data.months.find(m=>m.m===month())||data.months[0],p=cycle(),use=period&&p
+ renderedDay=today()
+ const m=data.months.find(m=>m.m===month())||{rows:[],sums:Array(4).fill(null),balance:null},p=cycle(),use=period&&p
  const rows=[...(use?p.rows:m.rows)].sort((a,b)=>(b.day||'').localeCompare(a.day||''))
  $('scope').hidden=!p
- $('caption').textContent=new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m.m+'-01'))+' summary'
- $('scope').replaceChildren(node('span',use?'Monthly balance ':'‹  30-day budget'),node('span',use?money(m.balance,true):'','sensitive'),node('span',use?'  ›':''))
+ $('caption').textContent='Summary'
+ $('scope').replaceChildren(node('span',use?'Monthly balance ':'‹  30-day budget'),node('span',use?(m.balance===null?'Pending':money(m.balance,true)):'','sensitive'),node('span',use?'  ›':''))
  $('scope').setAttribute('aria-label',use?'View monthly transactions':'Return to budget')
- $('balance').replaceChildren(node('span',use?'Left to spend':'Monthly balance'),node('strong',money(use?p.left:m.balance),'sensitive'))
+ $('balance').replaceChildren(node('span',use?'Left to spend':'Monthly balance'),node('strong',use?money(p.left):m.balance===null?'Pending':money(m.balance),'sensitive'))
  if(use){
  const line=node('div',dayName(p.start)+' – '+dayName(p.end)+' · 30 days · ')
  line.append(node('span',money(Math.floor(p.amount/30))+' / day','sensitive'))
@@ -97,7 +99,7 @@ function draw(){
  }
  const amounts=[...m.sums];if(use)amounts[3]=p.used
  $('summary').replaceChildren(...['Available funds','Fixed costs','One-off',use?'Spent · 30 days':'Daily spending'].map((s,i)=>{
- const el=node('div','');el.append(node('small',s),node('b',money(i?-amounts[i]:amounts[i],true),'sensitive'));return el
+ const el=node('div','');el.append(node('small',s),node('b',amounts[i]===null?'—':money(i?-amounts[i]:amounts[i],true),'sensitive'));return el
  }))
  $('heading').textContent=use?'Daily spending':'Transactions'
  $('items').replaceChildren(...rows.slice(0,expanded?rows.length:6).map(r=>{
@@ -166,6 +168,7 @@ for(const b of $('ranges').children)b.onclick=()=>{range=parseInt(b.textContent)
 function tick(){
  if(!data)return
  if(Date.now()>=deadline){lock();return}
+ if(renderedDay!==today()){draw();return}
  $('clock').textContent='Berlin · '+clock.format(new Date()).replace(',','')
  if(!document.hidden&&Date.now()-lastSync>120000&&lastSync)refresh()
 }
