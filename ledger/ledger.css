@@ -96,3 +96,16 @@ summary{color:var(--accent);padding:9px 0}
 #scope{padding:0}
 }
 
+
+@keyframes ledger-enter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #dashboard:not([hidden]) > * {
+    animation: ledger-enter 480ms cubic-bezier(.22,1,.36,1) backwards;
+  }
+  #dashboard:not([hidden]) > #balance { animation-delay: 65ms; }
+  #dashboard:not([hidden]) > #balance ~ * { animation-delay: 125ms; }
+  #dashboard:not([hidden]) > #summary ~ * { animation-delay: 185ms; }
+}
