@@ -109,3 +109,29 @@ summary{color:var(--accent);padding:9px 0}
   #dashboard:not([hidden]) > #balance ~ * { animation-delay: 125ms; }
   #dashboard:not([hidden]) > #summary ~ * { animation-delay: 185ms; }
 }
+
+#ledger-intro { display:none }
+@media (prefers-reduced-motion: no-preference) {
+  body:has(#dashboard:not([hidden])) #ledger-intro {
+    display:grid;place-items:center;position:fixed;inset:0;
+    background:var(--bg);z-index:10000;
+    animation:ledger-curtain 1100ms ease forwards;
+  }
+  #ledger-intro .brand-logo {
+    width:84px;height:84px;
+    animation:ledger-mark 1050ms cubic-bezier(.22,1,.36,1) both;
+  }
+  body #dashboard:not([hidden]) > * { animation-delay:850ms }
+  body #dashboard:not([hidden]) > #balance { animation-delay:915ms }
+  body #dashboard:not([hidden]) > #balance ~ * { animation-delay:975ms }
+  body #dashboard:not([hidden]) > #summary ~ * { animation-delay:1035ms }
+}
+@keyframes ledger-mark {
+  0% { opacity:0; transform:translateY(9px) scale(.8) }
+  45%,70% { opacity:1; transform:none }
+  100% { opacity:0; transform:translateY(-6px) scale(1.05) }
+}
+@keyframes ledger-curtain {
+  0%,68% {opacity:1;visibility:visible}
+  100% {opacity:0;visibility:hidden;pointer-events:none}
+}
