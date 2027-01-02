@@ -27,12 +27,14 @@ function lock(){
  generation++;session=null;data=null;deadline=0;lastSync=0
  $('dashboard').hidden=true;$('gate').hidden=false
  for(const id of ['breakdown','caption','items','summary','result','balance','quotes','quote','plot','sync','ends'])$(id).replaceChildren()
+ $('find').value='';$('type').value='';$('matches').textContent='';$('scope').replaceChildren()
  $('price').value='';$('key').value='';$('status').textContent='Locked';$('submit').disabled=false
  $('purchase').open=false
 }
 async function refresh(){
  if(!session||waiting)return
  const ref=session;waiting=true
+ $('refresh').disabled=true;$('refresh').textContent='Checking…'
  try{
   const res=await fetchView({method:'POST',body:ref.proof})
   if(!res.ok)throw Error(res.status===403?'Key did not match.':'Sync unavailable.')
@@ -41,16 +43,16 @@ async function refresh(){
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},ref.key,Uint8Array.from(atob(packet.cipher),c=>c.charCodeAt(0)))
   if(ref!==session)return
   const next=JSON.parse(new TextDecoder().decode(plain))
-  if(data&&next.updated<data.updated)return
+  if(data&&next.updated<data.updated)throw Error('Stale copy')
   lastSync=Date.now();data=next
   $('gate').hidden=true;$('dashboard').hidden=false
-  $('sync').textContent='Synced '+clock.format(new Date(data.updated))
+  $('sync').textContent='Checked '+clock.format(new Date()).slice(-8)+' · Updated '+clock.format(new Date(data.updated)).slice(0,-3)
   draw()
  }catch(e){
   if(ref!==session)return
   if(!data){session=null;$('status').textContent=e.message==='Key did not match.'?e.message:'Could not unlock. Check your connection and key.'}
   else $('sync').textContent='Sync unavailable · Showing the last loaded copy'
- }finally{waiting=false;lastSync=Date.now()}
+ }finally{$('refresh').disabled=false;$('refresh').textContent='Refresh';waiting=false;lastSync=Date.now()}
 }
 $('unlock').onsubmit=async e=>{
  e.preventDefault()
@@ -81,31 +83,37 @@ let renderedDay
 function draw(){
  renderedDay=today()
  const m=data.months.find(m=>m.m===month())||{rows:[],sums:Array(4).fill(null),balance:null},p=cycle(),use=period&&p
- const rows=[...(use?p.rows:m.rows)].sort((a,b)=>(b.day||'').localeCompare(a.day||''))
+ $('filters').hidden=!expanded
+ const query=$('find').value.trim().toLowerCase()
+ const kind=$('type').value
+ const rows=[...(expanded?data.months.flatMap(m=>m.rows.map(r=>({...r,month:m.m}))):use?p.rows:m.rows)].reverse()
+ .filter(r=>!expanded||((!kind||r.kind===kind)&&[r.name,r.cat,r.day||r.month].join(' ').toLowerCase().includes(query)))
+ .sort((a,b)=>(b.day||b.month||'').localeCompare(a.day||a.month||''))
  $('scope').hidden=!p
  $('caption').textContent='Summary'
  $('scope').replaceChildren(node('span',use?'Monthly balance ':'‹  30-day budget'),node('span',use?(m.balance===null?'Pending':money(m.balance,true)):'','sensitive'),node('span',use?'  ›':''))
  $('scope').setAttribute('aria-label',use?'View monthly transactions':'Return to budget')
  $('balance').replaceChildren(node('span',use?'Left to spend':'Monthly balance'),node('strong',use?money(p.left):m.balance===null?'Pending':money(m.balance),'sensitive'))
  if(use){
- const line=node('div',dayName(p.start)+' – '+dayName(p.end)+' · 30 days · ')
- line.append(node('span',money(Math.floor(p.amount/30))+' / day','sensitive'))
+ const line=node('div',dayName(p.start)+' – '+dayName(p.end)+' · '+p.days+' days left · ')
+ line.append(node('span',money(Math.floor(p.amount/30))+' / day planned','sensitive'))
  const track=node('progress','','sensitive')
  track.max=Math.max(1,p.amount);track.value=p.used
  track.setAttribute('aria-label','Budget spent')
  const facts=node('div','','facts sensitive')
- facts.append(node('span','Budget '+money(p.amount)),node('span','Spent '+money(-p.used)),node('b',p.left<0?'Over budget':money(Math.floor(p.left/p.days))+' / day remaining'))
+ facts.append(node('span','Budget '+money(p.amount)),node('span','Spent '+money(-p.used)),node('b',p.left<0?'Over budget':money(Math.floor(p.left/p.days))+' / day left'))
  $('balance').append(line,track,facts)
  }
  const amounts=[...m.sums];if(use)amounts[3]=p.used
  $('summary').replaceChildren(...['Available funds','Fixed costs','One-off',use?'Spent · 30 days':'Daily spending'].map((s,i)=>{
  const el=node('div','');el.append(node('small',s),node('b',amounts[i]===null?'—':money(i?-amounts[i]:amounts[i],true),'sensitive'));return el
  }))
- $('heading').textContent=use?'Daily spending':'Transactions'
+ $('matches').textContent=expanded?rows.length+' entries · Net '+money(rows.reduce((n,r)=>n+(r.kind==='Income'?r.amount:-r.amount),0),true):''
+ $('heading').textContent=expanded?'History':use?'Daily spending':'Transactions'
  $('items').replaceChildren(...rows.slice(0,expanded?rows.length:6).map(r=>{
   const line=node('div','','columns entry'),label=node('span',r.name)
-  if(expanded&&r.day)label.append(node('small',dayName(r.day)))
-  line.append(label,node('span',r.cat||'Other','badge'),node('b',money(r.kind==='Income'?r.amount:-r.amount,true)));return line
+  if(expanded)label.append(node('small',r.day||r.month+' · Monthly item'))
+  line.append(label,node('span',r.cat||'Other','badge'),node('b',money(r.kind==='Income'?r.amount:-r.amount,true),r.kind==='Income'?'credit':''));return line
  }))
  if(!rows.length)$('items').textContent='No entries'
  const groups=new Map()
@@ -132,7 +140,7 @@ function draw(){
   item.append(node('span',k),node('b',money(-n)),node('small',share.toFixed(1)+'%'))
   box.append(item)
  }
- $('expand').hidden=rows.length===0;$('expand').textContent=expanded?'Show less':'View all'
+ $('expand').hidden=false;$('expand').textContent=expanded?'Back':'View all ›';$('expand').setAttribute('aria-expanded',String(expanded))
  $('purchase').hidden=!use
  check();privacy();chart();tick()
 }
@@ -161,7 +169,9 @@ function chart(){
 }
 $('lock').onclick=lock;$('refresh').onclick=refresh
 $('privacy').onclick=()=>{masked=!masked;privacy()}
-$('expand').onclick=()=>{expanded=!expanded;draw()}
+$('find').oninput=draw
+$('type').onchange=draw
+$('expand').onclick=()=>{expanded=!expanded;$('find').value='';$('type').value='';draw()}
 $('scope').onclick=()=>{period=!period;expanded=false;draw()}
 $('price').oninput=check
 for(const b of $('ranges').children)b.onclick=()=>{range=parseInt(b.textContent);chart()}
@@ -174,6 +184,6 @@ function tick(){
 }
 for(const type of ['pointerdown','keydown','wheel'])window.addEventListener(type,()=>{if(session){if(Date.now()>=deadline)lock();else deadline=Date.now()+900000}},{passive:true})
 window.addEventListener('pagehide',lock)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(data&&Date.now()-lastSync>15000)refresh()}})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(data&&Date.now()-lastSync>5000)refresh()}})
 setInterval(tick,1000)
 })()
