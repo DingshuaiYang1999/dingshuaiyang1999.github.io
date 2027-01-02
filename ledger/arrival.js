@@ -3,7 +3,7 @@
  const c=canvas.getContext('2d'),photo=new Image(),logo=new Image()
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  if(!c||reduce.matches)return
- photo.src='./erlangen.jpg';logo.src='../assets/logo/logo-light.svg'
+ photo.src='./erlangen.jpg?v=2';logo.src='../assets/logo/logo-light.svg'
  const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
  function line(points,color,width){
   c.beginPath();for(const [x,y] of points)c.lineTo(x,y)
@@ -36,15 +36,6 @@
    oval(0,0,3.8,1.3+.95*Math.sin(7*t+i),i%2?'#b35728':'#f9b255',true)
    c.restore()
   }
-  c.save();c.translate(738+t*154,725)
-  const ink='#282039'
-  for(const x of [-21,21])oval(x,0,14,14,ink)
-  line([[-21,0],[-7,-18],[0,0],[-21,0],[-7,-18],[16,-18],[0,0],[16,-18],[21,0],[13,-25],[9,-25]],ink,2)
-  line([[-8,-19],[-5,-32],[1,-42],[7,-31],[14,-25]],ink,5)
-  oval(3,-47,5,6,ink,true)
-  line([[-9,-19],[-5,-32],[0,-39]],'#873d37',9)
-  for(const sign of [-1,1])line([[-8,-19],[sign*4*Math.cos(10*t),-12],[sign*6*Math.cos(10*t),sign*6*Math.sin(10*t)]],ink,4)
-  oval(0,16,39,2,'#19132c66',true);c.restore()
  }
  // Perspective projection of two rigid panels hinged at the stone jambs.
  function leaf(side,a){
