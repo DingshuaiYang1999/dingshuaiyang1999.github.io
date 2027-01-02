@@ -24,6 +24,7 @@ function cycle(){
  return {...p,end,rows,used,left:p.amount-used,days:1+(Date.parse(end)-Date.parse(today()))/86400000}
 }
 function lock(){
+ goals=[];closeGoal();goalKey=null;goalStore=null;resetGoals()
  generation++;session=null;data=null;deadline=0;lastSync=0
  $('dashboard').hidden=true;$('gate').hidden=false
  for(const id of ['breakdown','caption','items','summary','result','balance','quotes','quote','plot','sync','ends'])$(id).replaceChildren()
@@ -67,12 +68,18 @@ $('unlock').onsubmit=async e=>{
   const proof=hex(await sha('read/v1/'+digest))
   const aes=await crypto.subtle.importKey('raw',await sha('view/v1/'+digest),'AES-GCM',false,['decrypt'])
   if(v!==generation)return
+  const localKey=await crypto.subtle.importKey('raw',await sha('goals/v1/'+digest),'AES-GCM',false,['encrypt','decrypt'])
+  if(v!==generation)return
+  goalKey=localKey;goalStore='ledger-goals:'+hex(await sha('goals-id/'+digest))
+  await readGoals()
+  if(v!==generation)return
   session={key:aes,proof};deadline=Date.now()+900000;period=true;expanded=false
   await refresh()
  }catch{if(v===generation)$('status').textContent='Check your access key and connection.'}
  finally{$('submit').disabled=false}
 }
 function privacy(){
+ $('newGoal').hidden=masked
  $('dashboard').classList.toggle('masked',masked)
  $('privacy').setAttribute('aria-pressed',String(masked))
  $('privacy').setAttribute('aria-label',masked?'Show amounts':'Blur amounts')
@@ -142,7 +149,7 @@ function draw(){
  }
  $('expand').hidden=false;$('expand').textContent=expanded?'Back':'View all ›';$('expand').setAttribute('aria-expanded',String(expanded))
  $('purchase').hidden=!use
- check();privacy();chart();tick()
+ planning(use?p:null,m);check();privacy();chart();tick()
 }
 function check(){
  const p=cycle(),v=$('price').value.trim().replace(',','.')
@@ -175,6 +182,104 @@ $('expand').onclick=()=>{expanded=!expanded;$('find').value='';$('type').value='
 $('scope').onclick=()=>{period=!period;expanded=false;draw()}
 $('price').oninput=check
 for(const b of $('ranges').children)b.onclick=()=>{range=parseInt(b.textContent);chart()}
+let goals=[],goalKey=null,goalStore=null,editing=-1,ready=false
+const notice='Encrypted on this browser only. Savings do not change your balance.'
+function closeGoal(){
+ $('goalForm').reset();$('goalForm').hidden=true;editing=-1
+}
+function resetGoals(){
+ ready=false
+ for(const id of ['targets','trend','outlook','goalNote'])$(id).replaceChildren()
+}
+function renderGoals(){
+ $('newGoal').disabled=!ready
+ $('goalNote').textContent=ready?notice:'Local savings unavailable. Check browser storage.'
+ $('targets').replaceChildren()
+ goals.forEach(([name,target,saved],i)=>{
+  const card=node('div','','goal'),bar=node('progress',''),edit=node('button','Update')
+  bar.max=target;bar.value=saved;bar.setAttribute('aria-label',name)
+  edit.onclick=()=>openGoal(i)
+  card.append(node('b',name),edit,bar,node('small',money(saved)+' of '+money(target)+' · '+(saved>=target?'Reached':money(target-saved)+' left')))
+  $('targets').append(card)
+ })
+}
+async function readGoals(){
+ const key=goalKey
+ try{
+  const value=localStorage.getItem(goalStore)
+  let list=[]
+  if(value){
+   const b=Uint8Array.from(atob(value),c=>c.charCodeAt(0))
+   list=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))))
+  }
+  if(key!==goalKey)return
+  goals=list;ready=true
+ }catch{if(key!==goalKey)return;ready=false}
+ renderGoals()
+}
+function openGoal(i){
+ if(masked||!ready)return
+ editing=i
+ const [name,target,saved]=goals[i]||['',0,0]
+ $('goalName').value=name;$('target').value=target?target/100:'';$('saved').value=saved/100
+ $('goalForm').hidden=false;$('goalName').focus()
+}
+$('newGoal').onclick=()=>openGoal(-1)
+$('cancelGoal').onclick=closeGoal
+$('goalForm').onsubmit=async e=>{
+ e.preventDefault()
+ const key=goalKey,name=$('goalName').value.trim()
+ if(!key||!ready||masked)return
+ const cents=id=>{const s=$(id).value.trim().replace(',','.');return /^\d{1,8}(\.\d{1,2})?$/.test(s)?Math.round(+s*100):-1}
+ const target=cents('target'),saved=cents('saved')
+ if(!name||target<=0||saved<0){$('goalNote').textContent='Enter a name, positive target and non-negative savings in euros.';return}
+ const list=goals.slice()
+ list[editing<0?list.length:editing]=[name,target,saved]
+ try{
+  const iv=crypto.getRandomValues(new Uint8Array(12))
+  const bytes=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,encoder.encode(JSON.stringify(list))))
+  if(key!==goalKey)return
+  localStorage.setItem(goalStore,btoa(String.fromCharCode(...iv,...bytes)))
+  goals=list;closeGoal();renderGoals()
+ }catch{if(key===goalKey)$('goalNote').textContent='Could not save. Check browser storage.'}
+}
+function planning(p,m){
+ const now=today(),start=p?p.start:month()+'-01'
+ const end=p?p.end:offset(new Date(Date.UTC(+now.slice(0,4),+now.slice(5,7),1)).toISOString().slice(0,10),-1)
+ const spend=new Map()
+ for(const r of allRows())if(r.kind==='Daily spending'&&r.day)spend.set(r.day,(spend.get(r.day)||0)+r.amount)
+ const dates=[]
+ for(let d=start;d<=now;d=offset(d,1))dates.push(d)
+ const plan=p?p.amount/30:0,max=Math.max(1,plan,...dates.map(d=>spend.get(d)||0))
+ const bars=node('div','','bars'),detail=node('small','')
+ function show(d){
+  detail.textContent=dayName(d)+' · '+money(-(spend.get(d)||0))+(p?' spent · '+money(Math.round(plan))+' planned':' spent')
+ }
+ for(const d of dates){
+  const n=spend.get(d)||0,b=node('button','')
+  b.style.height=Math.max(2,n/max*100)+'%'
+  b.setAttribute('aria-label',dayName(d)+' '+money(n))
+  b.onfocus=b.onpointerenter=b.onclick=()=>show(d)
+  if(p&&n>plan)b.className='above'
+  bars.append(b)
+ }
+ if(p){const line=node('i','');line.style.bottom=100*plan/max+'%';bars.append(line)}
+ show(now)
+ $('trend').replaceChildren(node('small',dayName(start)+' – '+dayName(now)+' · Daily spending'),bars,detail)
+ const out=$('outlook')
+ out.replaceChildren(node('small','Through '+dayName(end)))
+ const recent=Array.from({length:14},(_,i)=>offset(now,-14+i))
+ const amounts=recent.map(d=>spend.get(d)||0)
+ if(recent[0]<'2027-01-01'||amounts.filter(Boolean).length<7||!amounts.slice(0,7).some(Boolean)||!amounts.slice(7).some(Boolean)||(!p&&m.balance===null)){
+  out.append(node('p','Waiting for more data'),node('small','Requires 14 complete days since 1 Jan 2027 and 7 spending days across both weeks.'))
+  return
+ }
+ const avg=amounts.reduce((a,b)=>a+b,0)/14
+ const future=Math.round(avg*((Date.parse(end)-Date.parse(now))/86400000)+Math.max(0,avg-(spend.get(now)||0)))
+ const left=(p?p.left:m.balance)-future
+ out.append(node('strong',money(left)),node('b',left<0?'Projected shortfall':'Projected balance'),node('small','Based on '+money(Math.round(avg))+'/day over the last 14 days. Unlogged days count as zero. Only daily spending is projected.'))
+}
+
 function tick(){
  if(!data)return
  if(Date.now()>=deadline){lock();return}

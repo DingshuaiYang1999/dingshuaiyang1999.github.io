@@ -176,3 +176,21 @@ summary{color:var(--accent);padding:9px 0}
 .split aside{border-top:1px solid var(--rule);padding-top:22px}
 .legend{font-size:.93rem}
 }
+.planning,#goals{margin-top:32px;border-top:1px solid var(--rule);padding-top:26px}
+#trend,#outlook{display:block;margin-top:16px}
+#outlook>*{display:block;margin-bottom:8px}
+#outlook strong{font:600 2rem var(--serif)}
+#outlook p{font-weight:600;margin:12px 0}
+.bars{height:128px;position:relative;display:flex;align-items:end;gap:clamp(2px,.4vw,6px);margin:18px 0 12px;border-bottom:1px solid var(--rule)}
+.bars button{position:relative;flex:1;min-width:0;min-height:0;padding:0;border:0;background:var(--accent);border-radius:4px 4px 0 0}
+.bars button.above{background:#ce8c50}
+.bars button:is(:hover,:focus){background:#459f91}
+.bars i{position:absolute;width:100%;border-top:1px dashed var(--muted);pointer-events:none}
+#targets,#goalForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px}
+#goals .topline{margin:0 0 12px}
+#goals button:not(.primary){color:var(--accent);border:0}
+.goal{display:grid;grid-template-columns:1fr auto;align-items:center;overflow-wrap:anywhere}
+.goal progress,.goal small{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.goal progress{height:10px;margin:6px 0}
+#goalForm{align-items:end;padding-block:16px;gap:12px}
+#goalNote{display:block;margin-top:12px}
