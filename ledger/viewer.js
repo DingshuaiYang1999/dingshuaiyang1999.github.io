@@ -234,9 +234,22 @@ function draw(){
 }
 function check(){
  const p=cycle(),v=$('price').value.trim().replace(',','.')
- if(!p||!/^\d{1,7}(\.\d{1,2})?$/.test(v)||+v<=0){$('result').textContent='';return}
+ const out=$('result')
+ out.replaceChildren()
+ if(!p||!v)return
+ if(!/^\d{1,7}(\.\d{1,2})?$/.test(v)||+v<=0){
+  out.textContent='Enter a positive price with up to two decimals.'
+  return
+ }
  const left=p.left-Math.round(+v*100)
- $('result').textContent=left<0?'Over budget by '+money(-left):money(left)+' left · '+money(Math.floor(left/p.days))+' per day including today'
+ function metric(label,value){
+  const cell=node('div','')
+  cell.append(node('small',label),node('b',money(value)))
+  out.append(cell)
+ }
+ if(left<0){metric('Over budget by',-left);return}
+ metric('Left after purchase',left)
+ if(p.days>0)metric('Per day incl. today',Math.floor(left/p.days))
 }
 let fx={},loaded='',driver=0,rate=0
 const fields=[$('amtA'),$('amtB')],codes=[$('curA'),$('curB')]
