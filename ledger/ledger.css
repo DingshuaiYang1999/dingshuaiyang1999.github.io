@@ -124,7 +124,7 @@ summary{color:var(--accent);padding:9px 0}
  background:repeating-linear-gradient(0deg,#fff1 0,transparent 1px,transparent 4px),radial-gradient(ellipse at 42% 25%,#526171,#26313f 46%,#101722 92%);
  box-shadow:inset 0 0 0 6vmin #111923,inset 0 0 0 calc(6vmin + 2px) #73808e,inset 0 0 0 calc(6vmin + 6px) #202833,inset 0 0 12vmin 5vmin #050911a6,30px 0 60px #0008;
  animation:swing 4.4s cubic-bezier(.43,0,.36,1) both}
- .door:before{content:"";position:absolute;width:4vmin;height:15%;border-radius:8px;left:5vmin;background:linear-gradient(90deg,#131b25,#71808f,#272f3a 75%,#101620);box-shadow:4px 5px 12px #0008}
+ .door:before{content:"";position:absolute;width:4vmin;height:15%;border-radius:8px;left:8vmin;background:linear-gradient(90deg,#131b25,#71808f,#272f3a 75%,#101620);box-shadow:4px 5px 12px #0008}
  .door:before{top:18%;transform:translateZ(1vmin);background:repeating-linear-gradient(0deg,transparent 0 30%,#090f18 31%,#ffffff66 32%,transparent 33%),var(--steel)}
  .door:after{content:"";position:absolute;left:100%;top:0;height:100%;width:7vmin;transform-origin:left center;transform:rotateY(90deg);
  background:linear-gradient(90deg,#afbac4,#495765 6%,#151f29 12%,#677582 15%,#273441 70%,#090f16 74%,#586775 80%,#182430),#303942;
@@ -238,3 +238,44 @@ summary{color:var(--accent);padding:9px 0}
 #reverse{color:var(--accent);border-radius:50%;font-size:1.35rem;padding:0;width:44px}
 #source{display:block;margin:14px 0 24px}
 @media(max-width:680px){.exchange{grid-template-columns:100%;gap:5px}#reverse{justify-self:center;transform:rotate(90deg)}}
+
+@media(prefers-reduced-motion:no-preference){
+ #ledger-intro{
+  --chrome:linear-gradient(#121820,#76838e 9%,#f2f7fa 18%,#94a0ac 27%,#303b47 55%,#111821 76%,#596570 94%,#161d24);
+  --lathe:repeating-conic-gradient(from 25deg,#343e48,#b7c1cc 24deg,#58636e 42deg,#222d38 81deg,#343e48 90deg);
+ }
+ .portal .door{
+  background:radial-gradient(ellipse at 38% 18%,#8c99a7,#394652 54%,#121a24),url(brushed.jpg);
+  background-blend-mode:overlay;
+ }
+ .armor{
+  position:absolute;inset:8vmin;border:2px solid #131921;border-radius:1vmin;
+  box-shadow:0 1px 1px #fff8,inset 0 0 0 3px #89949e,inset 0 0 0 7px #202831,inset 0 6px 36px #000b;
+  background:linear-gradient(112deg,transparent 36%,#ffffff38 48%,transparent 61%) 100% 0/300% 100%;
+  animation:steel-light 4.4s both;
+ }
+ .armor:before,.armor:after{
+  content:"";position:absolute;left:2%;right:2%;height:2.5vmin;top:2%;
+  background:radial-gradient(circle,#13191f 0 10%,#939fab 12%,#38424d 17%,#0a1119 20%,#fff7 22%,transparent 24%) center/6vmin 6vmin space no-repeat;
+ }
+ .armor:after{top:auto;bottom:2%}
+ .door .bolts{width:20vmin;right:2vmin;transform:translateZ(.6vmin)}
+ .door .bolts:before{right:calc(100vw - 14vmin + 2px)}
+ .door .bolts i{position:relative;width:100%;height:3.4vmin;background:var(--chrome);box-shadow:0 1vmin 1.4vmin #0009}
+ .door .bolts:after{
+  content:"";position:absolute;right:9vmin;top:14%;bottom:14%;width:5vmin;
+  background:linear-gradient(90deg,#141b22,#aebac6 8%,#465360 13%,#222e39 89%,#81909d 92%,#131a23);
+  border:1px solid #121922;border-radius:.5vmin;box-shadow:0 1vmin 2vmin #000a
+ }
+ .door .bolts i:before{
+  content:"";position:absolute;right:77%;top:-50%;width:4vmin;height:200%;border-radius:.5vmin;
+  background:var(--chrome);box-shadow:0 4px 6px #0009
+ }
+ .door .wheel{background:var(--lathe);transform:translateZ(3vmin)}
+ .door .wheel:before{background:radial-gradient(circle,#36424d,#0d131b 59%,#9aa5b1 60%,transparent 61%),repeating-conic-gradient(#bbc4ce 0deg 1deg,#1d2732 1deg 6deg)}
+ .door .rotor{translate:0 0 1.4vmin;box-shadow:0 1vmin 1vmin #000b}
+ .door .rotor:before{border:none;background:var(--lathe);mask:radial-gradient(circle,transparent 57%,black 58% 69%,transparent 70%)}
+ .door .hub{transform:translateZ(2vmin)}
+ .door:after{width:10vmin;background:radial-gradient(circle at center,#141920 10%,#6e7985 11%,#293642 14%,#080e13 16%,transparent 17%) center/100% 12vmin repeat-y,linear-gradient(90deg,#ccd5de,#465462 6%,#131c24 10%,#8694a0 13%,#303b46 77%,#101820 80%,#788594 85%,#141c24)}
+}
+@keyframes steel-light{0%,34%{background-position:100% 0}72%,100%{background-position:0 0}}
