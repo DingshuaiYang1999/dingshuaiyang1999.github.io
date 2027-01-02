@@ -3,6 +3,7 @@
  const c=canvas.getContext('2d'),photo=new Image(),logo=new Image()
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  if(!c||reduce.matches)return
+ const oak=new Image();oak.src='./oak.jpg'
  photo.src='./erlangen.jpg?v=2';logo.src='../assets/logo/logo-light.svg'
  const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>clamp(x)**2*(3-2*clamp(x))
  function line(points,color,width){
@@ -39,31 +40,56 @@
  }
  // Perspective projection of two rigid panels hinged at the stone jambs.
  function leaf(side,a){
-  const hinge=1244+side*28,depth=28*Math.sin(a),cos=Math.cos(a)
-  const project=(u,v)=>{
-   const q=186/(186+u*depth)
-   return [1244+(hinge-1244-side*28*cos*u)*q,653.5+(v-41.5)*q]
+  const sin=Math.sin(a),cos=Math.cos(a)
+  function project(u,v,z=0){
+   const q=148/(148+u*sin+z*cos)
+   return [1244+side*(28-u*cos+z*sin)*q,653.5+(v-41.5)*q]
   }
-  const quad=(x,y,w,h,fill)=>{
+  function surface(points,color){
    c.beginPath()
-   for(const [u,v] of [[x,y],[x+w,y],[x+w,y+h],[x,y+h]])c.lineTo(...project(u/28,v))
-   c.closePath();c.fillStyle=fill;c.fill()
+   for(const p of points)c.lineTo(...p)
+   c.closePath();c.fillStyle=color;c.fill()
   }
+  const corner=project(28,0),bottom=project(28,83)
+  // Recessed edge and latch viewed from outside.
+  const edge=(start,end,z1,z2,color)=>surface(
+   [project(28,start,z1),project(28,start,z2),project(28,end,z2),project(28,end,z1)],color)
+  edge(0,83,-1.7,0,'#492516')
+  edge(0,83,-1.7,-1.42,'#ce8550')
+  edge(39,49,-1.3,-.25,'#966035')
+  edge(42,45,-1.1,-.4,'#29170e')
   c.save()
-  const corners=[project(0,0),project(1,0),project(1,83),project(0,83)]
-  c.beginPath();for(const pt of corners)c.lineTo(...pt);c.closePath();c.clip()
-  c.drawImage(photo,side<0?1216:1244,612,28,83,corners[side<0?0:1][0],612,Math.abs(corners[1][0]-hinge),83)
-  for(let n=0;n<56;n++){
-   const k=Math.sin(n*245.31)
-   quad(n*.5,0,.12,83,k>0?'#ffc48319':'#230e141c')
+  surface([project(0,0),corner,bottom,project(0,83)],'#382015')
+  c.clip()
+  const ready=oak.complete&&oak.naturalWidth
+  const tex=ready?oak:photo
+  const half=ready?oak.naturalWidth/2:28
+  const x0=(ready?0:1216)+(side>0?half:0)
+  const n=a<.01?1:96
+  for(let i=0;i<n;i++){
+   const u=28*i/n
+   const [x,y]=project(u,0),[x2]=project(u+28/n,0)
+   const sx=x0+half*(side<0?i:n-1-i)/n
+   c.drawImage(tex,sx,ready?0:612,half/n,ready?oak.naturalHeight:83,
+     Math.min(x,x2),y,Math.abs(x2-x)+.075,2*(653.5-y))
   }
-  for(const y of [6,29,55]){
-   quad(5,y,17,20,'#31192488');quad(5.5,y+.55,16,19,'#ffb06144');quad(6,y+1,15,18,'#522a2277')
-  }
-  quad(0,0,28,83,'rgba(29,12,32,'+.55*Math.sin(a)+')')
-  quad(27.5,0,.5,83,a>.1?'#e7a45e':'#271419')
-  oval(...project(.89,46),1,1.3,'#da9a53',true)
+  const shade=c.createLinearGradient(1244+side*28,0,corner[0],0)
+  shade.addColorStop(0,'#160d17c9')
+  shade.addColorStop(.19,'#170c1733')
+  shade.addColorStop(1,'rgba(22,12,26,'+(.08+.52*sin)+')')
+  c.fillStyle=shade;c.fillRect(1216,612,56,83)
   c.restore()
+ }
+ function jamb(){
+  for(const side of [-1,1]){
+   const x=1244+side*28
+   const g=c.createLinearGradient(x,0,x-side*3,0)
+   g.addColorStop(0,'#25131a');g.addColorStop(.5,'#693b2a');g.addColorStop(1,'#29161c')
+   c.fillStyle=g;c.fillRect(x,612,-side*3,83)
+  }
+  const top=c.createLinearGradient(0,612,0,625)
+  top.addColorStop(0,'#190e19d9');top.addColorStop(1,'#29121700')
+  c.fillStyle=top;c.fillRect(1216,612,56,13)
  }
  function render(t){
   const W=canvas.width,H=canvas.height,base=Math.max(W/1672,H/941)
@@ -78,15 +104,17 @@
   c.translate(-cx,-cy)
   c.drawImage(photo,0,0)
   if(t<2.5){c.save();c.globalAlpha=1-ease((t-1.6)/.9);city(t);c.restore()}
-  const a=ease((t-2.12)/1.46)*Math.PI*.56
+  const a=ease((t-2.02)/1.64)*Math.PI*.49
   c.clearRect(1216,612,56,83)
   c.globalAlpha=1-ease((t-3.13)/1.12)
   const glow=c.createRadialGradient(1244,654,2,1244,654,52)
   glow.addColorStop(0,'#fffcdf');glow.addColorStop(1,'#ffad61')
   c.fillStyle=glow;c.fillRect(1216,612,56,83)
+  c.globalAlpha*=ease((t-2.63)/.54)
   if(logo.naturalWidth)c.drawImage(logo,1238,647,12,12)
   c.globalAlpha=1
   leaf(-1,a);leaf(1,a)
+  jamb()
  }
  let frame,run=0
  async function start(){
