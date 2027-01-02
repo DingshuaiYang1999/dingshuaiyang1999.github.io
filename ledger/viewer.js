@@ -23,7 +23,97 @@ function cycle(){
  const used=rows.reduce((n,r)=>n+r.amount,0)
  return {...p,end,rows,used,left:p.amount-used,days:1+(Date.parse(end)-Date.parse(today()))/86400000}
 }
+const vault='dy-ledger-passkey-v1',random=n=>crypto.getRandomValues(new Uint8Array(n))
+const pack=b=>btoa(String.fromCharCode(...new Uint8Array(b)))
+const unpack=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+let candidate=null
+const login=node('button','Unlock with passkey','primary'),settings=node('details',''),setup=node('button',''),info=node('small','')
+$('unlock').before(login)
+settings.append(node('summary','Passkey settings'),setup,info)
+$('dashboard').append(settings)
+function stored(){
+ try{return JSON.parse(localStorage.getItem(vault))}catch{return null}
+}
+function passMenu(){
+ const can=window.self===window.top&&window.isSecureContext&&!!window.PublicKeyCredential&&!!navigator.credentials
+ login.hidden=!can||!stored()
+ settings.hidden=!can
+ setup.textContent=candidate?'Verify passkey':stored()?'Disable on this browser':'Enable passkey'
+ info.textContent=candidate?' Verify once to finish setup.':stored()?' Enabled here. Keep your original access key.':' Use Face ID, Touch ID or device verification. Keep your access key for recovery.'
+}
+async function passKey(record){
+ const c=await navigator.credentials.get({publicKey:{challenge:random(32),userVerification:'required',timeout:60000,
+  allowCredentials:[{type:'public-key',id:unpack(record.id)}],
+  extensions:{prf:{eval:{first:unpack(record.salt)}}}}})
+ const raw=c?.getClientExtensionResults().prf?.results?.first
+ if(!raw||raw.byteLength!==32||pack(c.rawId)!==record.id)throw Error('unsupported')
+ return crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt'])
+}
+const paramsFor=r=>({name:'AES-GCM',iv:unpack(r.iv),additionalData:encoder.encode(vault+':'+r.id)})
+async function recover(r,key){
+ return new TextDecoder().decode(await crypto.subtle.decrypt(paramsFor(r),key,unpack(r.box)))
+}
+setup.onclick=async()=>{
+ const ref=session
+ if(!ref||!data||Date.now()>=deadline||window.self!==window.top)return
+ setup.disabled=true
+ try{
+  if(candidate){
+   const rec=candidate,key=await passKey(rec)
+   if(session!==ref)return
+   rec.iv=pack(random(12))
+   rec.box=pack(await crypto.subtle.encrypt(paramsFor(rec),key,encoder.encode(ref.digest)))
+   if(await recover(rec,key)!==ref.digest||session!==ref||Date.now()>=deadline)return
+   localStorage.setItem(vault,JSON.stringify(rec));candidate=null
+  }else if(stored()){
+   if(!confirm('Disable passkey unlock here? Keep your access key. The passkey remains in your password manager.'))return
+   localStorage.removeItem(vault)
+  }else{
+   const c=await navigator.credentials.create({publicKey:{
+    challenge:random(32),rp:{name:'Dingshuai Yang · Ledger'},
+    user:{id:random(32),name:'Ledger',displayName:'Private Ledger'},
+    pubKeyCredParams:[-7,-257].map(alg=>({type:'public-key',alg})),
+    authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'required',userVerification:'required'},
+    extensions:{prf:{}},timeout:60000,attestation:'none'}})
+   if(session!==ref)return
+   if(!c||c.getClientExtensionResults().prf?.enabled===false)throw Error('unsupported')
+   candidate={id:pack(c.rawId),salt:pack(random(32))}
+  }
+  passMenu()
+ }catch(e){
+  if(ref!==session)return
+  info.textContent=e.message==='unsupported'?' This provider lacks PRF support. Use your access key.':' Setup incomplete. Retry or use your access key.'
+ }finally{setup.disabled=false}
+}
+login.onclick=async()=>{
+ const rec=stored()
+ if(!rec||waiting||$('submit').disabled||window.self!==window.top)return
+ const v=++generation
+ $('key').value='';$('submit').disabled=login.disabled=true
+ $('status').textContent='Verifying passkey…'
+ try{
+  const digest=await recover(rec,await passKey(rec))
+  if(v===generation)await openLedger(digest,v)
+ }catch{if(v===generation)$('status').textContent='Passkey unlock unavailable. Retry or use your access key.'}
+ finally{login.disabled=$('submit').disabled=false}
+}
+passMenu()
+
+async function openLedger(digest,v){
+  const proof=hex(await sha('read/v1/'+digest))
+  const aes=await crypto.subtle.importKey('raw',await sha('view/v1/'+digest),'AES-GCM',false,['decrypt'])
+  if(v!==generation)return
+  const localKey=await crypto.subtle.importKey('raw',await sha('goals/v1/'+digest),'AES-GCM',false,['encrypt','decrypt'])
+  if(v!==generation)return
+  goalKey=localKey;goalStore='ledger-goals:'+hex(await sha('goals-id/'+digest))
+  await readGoals()
+  if(v!==generation)return
+  session={key:aes,proof,digest};deadline=Date.now()+900000;period=true;expanded=false
+  await refresh()
+}
 function lock(){
+ fields[0].value='100';fields[1].value='';driver=0
+ candidate=null;passMenu();settings.open=false
  goals=[];closeGoal();goalKey=null;goalStore=null;resetGoals()
  generation++;session=null;data=null;deadline=0;lastSync=0
  $('dashboard').hidden=true;$('gate').hidden=false
@@ -45,7 +135,7 @@ async function refresh(){
   if(ref!==session)return
   const next=JSON.parse(new TextDecoder().decode(plain))
   if(data&&next.updated<data.updated)throw Error('Stale copy')
-  lastSync=Date.now();data=next
+  lastSync=Date.now();data=next;loadRates()
   $('gate').hidden=true;$('dashboard').hidden=false
   $('sync').textContent='Checked '+clock.format(new Date()).slice(-8)+' · Updated '+clock.format(new Date(data.updated)).slice(0,-3)
   draw()
@@ -57,7 +147,7 @@ async function refresh(){
 }
 $('unlock').onsubmit=async e=>{
  e.preventDefault()
- if(window.self!==window.top||waiting)return
+ if(window.self!==window.top||waiting||$('submit').disabled)return
  const key=$('key').value.trim(),v=++generation
  $('key').value='';$('submit').disabled=true;$('status').textContent='Unlocking…'
  try{
@@ -65,16 +155,7 @@ $('unlock').onsubmit=async e=>{
   const {salt}=await (await fetchView({})).json()
   if(!salt)throw Error()
   const digest=hex(await sha(salt+'\n'+key))
-  const proof=hex(await sha('read/v1/'+digest))
-  const aes=await crypto.subtle.importKey('raw',await sha('view/v1/'+digest),'AES-GCM',false,['decrypt'])
-  if(v!==generation)return
-  const localKey=await crypto.subtle.importKey('raw',await sha('goals/v1/'+digest),'AES-GCM',false,['encrypt','decrypt'])
-  if(v!==generation)return
-  goalKey=localKey;goalStore='ledger-goals:'+hex(await sha('goals-id/'+digest))
-  await readGoals()
-  if(v!==generation)return
-  session={key:aes,proof};deadline=Date.now()+900000;period=true;expanded=false
-  await refresh()
+  await openLedger(digest,v)
  }catch{if(v===generation)$('status').textContent='Check your access key and connection.'}
  finally{$('submit').disabled=false}
 }
@@ -157,15 +238,58 @@ function check(){
  const left=p.left-Math.round(+v*100)
  $('result').textContent=left<0?'Over budget by '+money(-left):money(left)+' left · '+money(Math.floor(left/p.days))+' per day including today'
 }
+let fx={},loaded='',driver=0,rate=0
+const fields=[$('amtA'),$('amtB')],codes=[$('curA'),$('curB')]
+function convert(){
+ const x=fields[driver].value.trim().replace(',','.')
+ fields[1-driver].value=rate&&/^\d{1,12}(\.\d{0,2})?$/.test(x)?(+x*(driver?1/rate:rate)).toFixed(2):''
+}
+codes.forEach((select,i)=>{
+ for(const [code,flag] of Object.entries({EUR:'🇪🇺',CNY:'🇨🇳',USD:'🇺🇸',GBP:'🇬🇧'}))select.add(new Option(flag+' '+code,code))
+ select.value=i?'CNY':'EUR'
+ select.onchange=()=>{
+  const other=codes[1-i]
+  if(select.value===other.value)other.value=select.dataset.old
+  chart()
+ }
+ fields[i].oninput=()=>{driver=i;convert()}
+})
+$('reverse').onclick=()=>{
+ const [a,b]=codes
+ ;[a.value,b.value]=[b.value,a.value]
+ ;[fields[0].value,fields[1].value]=[fields[1].value,fields[0].value]
+ driver=1-driver;chart()
+}
+async function loadRates(){
+ const day=today()
+ if(loaded===day)return
+ loaded=day
+ try{
+  const res=await fetch('./rates.json',{cache:'no-store',credentials:'omit',redirect:'error'})
+  if(!res.ok)throw Error()
+  fx=await res.json()
+  if(data)chart()
+ }catch{loaded=''}
+}
 function chart(){
- const end=today(),start=offset(end,1-range),list=data.points.filter(p=>p.day>=start&&p.day<=end)
+ const end=today(),start=offset(end,1-range)
+ const [a,b]=codes.map(el=>el.dataset.old=el.value)
+ const history=new Map(data.points.map(p=>[p.day,{EUR:p.price,CNY:10000}]))
+ for(const [d,row] of Object.entries(fx))history.set(d,{...row,CNY:10000})
+ const series=[...history].filter(([d,r])=>d<=end&&r[a]>0&&r[b]>0).sort(([x],[y])=>x.localeCompare(y)).map(([day,r])=>({day,price:r[a]/r[b]}))
+ const list=series.filter(p=>p.day>=start),last=series.at(-1)
+ rate=last?.price||0;convert()
+ $('pair').textContent=a+' ↔ '+b
+ $('source').textContent='Bank of China · Spot selling rates · '+(last?'1 '+a+' ≈ '+rate.toFixed(5)+' '+b+' · '+last.day:'No rate available')
+ $('plot').setAttribute('aria-label',a+' to '+b+' exchange rate')
+ $('plot').onpointermove=$('plot').onpointerdown=null
  for(const b of $('ranges').children)b.setAttribute('aria-pressed',String(parseInt(b.textContent)===range))
  $('plot').replaceChildren();$('ends').replaceChildren(node('span',dayName(start)),node('span',dayName(end)))
- const value=p=>'¥'+(p.price/10000).toFixed(4)
+ const value=p=>p.price.toFixed(5)+' '+b
  $('quotes').replaceChildren(...[...list].reverse().map(p=>node('div',p.day+' · '+value(p)+(p.archived?' · Archived':''),'row')))
  if(!list.length){$('quote').textContent='No quotes available';return}
- const prices=list.map(p=>p.price),min=Math.min(...prices),span=Math.max(1,Math.max(...prices)-min)
- const x=p=>6+588*(Date.parse(p.day)-Date.parse(start))/86400000/(range-1),y=p=>130-115*(p.price-min)/span
+ const prices=list.map(p=>p.price),min=Math.min(...prices),span=Math.max(1e-10,Math.max(...prices)-min)
+ const x=p=>6+588*(Date.parse(p.day)-Date.parse(start))/86400000/(range-1),y=p=>list.length===1?72:130-115*(p.price-min)/span
  function shape(tag,attrs){const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);$('plot').append(el);return el}
  for(let h of [15,72,130])shape('path',{d:'M6 '+h+'H594',stroke:'var(--rule)'})
  shape('path',{d:list.map((p,i)=>(i&&offset(list[i-1].day,1)===p.day?'L':'M')+x(p)+' '+y(p)).join(' '),fill:'none',stroke:'currentColor','stroke-width':2.5,'stroke-linejoin':'round'})
@@ -243,6 +367,7 @@ $('goalForm').onsubmit=async e=>{
   goals=list;closeGoal();renderGoals()
  }catch{if(key===goalKey)$('goalNote').textContent='Could not save. Check browser storage.'}
 }
+let cumulative=false
 function planning(p,m){
  const now=today(),start=p?p.start:month()+'-01'
  const end=p?p.end:offset(new Date(Date.UTC(+now.slice(0,4),+now.slice(5,7),1)).toISOString().slice(0,10),-1)
@@ -250,22 +375,62 @@ function planning(p,m){
  for(const r of allRows())if(r.kind==='Daily spending'&&r.day)spend.set(r.day,(spend.get(r.day)||0)+r.amount)
  const dates=[]
  for(let d=start;d<=now;d=offset(d,1))dates.push(d)
- const plan=p?p.amount/30:0,max=Math.max(1,plan,...dates.map(d=>spend.get(d)||0))
- const bars=node('div','','bars'),detail=node('small','')
- function show(d){
-  detail.textContent=dayName(d)+' · '+money(-(spend.get(d)||0))+(p?' spent · '+money(Math.round(plan))+' planned':' spent')
+ const plan=p?p.amount/30:0
+ const box=$('trend'),tabs=node('div','','modes'),readout=node('div','','readout'),plot=node('div','','market'),axis=node('div','','dates')
+ const legend=node('small',p?'Spending   ·   – – Budget   ·   Amber above budget':'Daily spending')
+ box.replaceChildren(tabs,readout,plot,axis,legend)
+ let selected=dates.length-1
+ function paint(){
+  let sum=0
+  const values=dates.map(d=>{const n=spend.get(d)||0;sum+=n;return cumulative?sum:n})
+  const target=i=>plan*(cumulative?i+1:1)
+  const peak=Math.max(1,...values,target(selected),target(dates.length-1))
+  const unit=10**Math.floor(Math.log10(peak/4))
+  const step=[1,1.5,2,2.5,3,4,5,6,8,10].find(v=>v*unit*4>=peak)*unit
+  const pct=n=>100*n/(4*step)+'%'
+  tabs.replaceChildren();plot.replaceChildren();axis.replaceChildren()
+  for(const mode of [false,true]){
+   const btn=node('button',mode?'Cumulative':'Daily')
+   btn.setAttribute('aria-pressed',String(mode===cumulative))
+   btn.onclick=()=>{cumulative=mode;paint()}
+   tabs.append(btn)
+  }
+  for(let i=0;i<=4;i++){
+   const tick=node('small','€'+Number((step*i/100).toFixed(2)),'gridline')
+   tick.replaceChildren(node('span',tick.textContent));tick.style.bottom=i*25+'%';plot.append(tick)
+  }
+  const slots=[]
+  function show(i){
+   selected=i
+   slots.forEach((s,j)=>s.classList.toggle('chosen',i===j))
+   const delta=values[i]-target(i)
+   readout.replaceChildren(node('span',dayName(dates[i])),node('b',money(-values[i])))
+   if(p)readout.append(node('small',money(Math.round(target(i)))+' planned · '+money(Math.round(Math.abs(delta)))+(delta>0?' over':' under')))
+  }
+  const marks=new Set(Array.from({length:Math.min(4,dates.length)},(_,i)=>Math.round(i*(dates.length-1)/Math.max(1,Math.min(4,dates.length)-1))))
+  dates.forEach((d,i)=>{
+   const slot=node('button',''),bar=node('span','','candle')
+   slot.setAttribute('aria-label',dayName(d)+' spent '+money(values[i]))
+   bar.style.height=pct(values[i])
+   if(p&&values[i]>target(i))bar.classList.add('excess')
+   slot.append(bar);slots.push(slot);plot.append(slot)
+   slot.onfocus=slot.onclick=slot.onpointerenter=()=>show(i)
+   if(marks.has(i)){
+    const label=node('small',dayName(d))
+    label.style.left=100*(i+.5)/dates.length+'%'
+    label.style.transform='translateX(-50%)'
+    axis.append(label)
+   }
+  })
+  if(p){
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+   const line=document.createElementNS(svg.namespaceURI,'line')
+   for(const [k,v] of Object.entries({x1:'0%',x2:'100%',y1:pct(4*step-plan*(cumulative ? .5 : 1)),y2:pct(4*step-plan*(cumulative?dates.length+.5:1)),stroke:'currentColor','stroke-width':1.5,'stroke-dasharray':'5 4'}))line.setAttribute(k,v)
+   svg.append(line);plot.append(svg)
+  }
+  show(selected)
  }
- for(const d of dates){
-  const n=spend.get(d)||0,b=node('button','')
-  b.style.height=Math.max(2,n/max*100)+'%'
-  b.setAttribute('aria-label',dayName(d)+' '+money(n))
-  b.onfocus=b.onpointerenter=b.onclick=()=>show(d)
-  if(p&&n>plan)b.className='above'
-  bars.append(b)
- }
- if(p){const line=node('i','');line.style.bottom=100*plan/max+'%';bars.append(line)}
- show(now)
- $('trend').replaceChildren(node('small',dayName(start)+' – '+dayName(now)+' · Daily spending'),bars,detail)
+ paint()
  const out=$('outlook')
  out.replaceChildren(node('small','Through '+dayName(end)))
  const recent=Array.from({length:14},(_,i)=>offset(now,-14+i))
